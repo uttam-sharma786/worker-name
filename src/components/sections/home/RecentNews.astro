@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props { items: CollectionEntry<"posts">[] }
+const { items } = Astro.props;
+---
+
+<section class="tech-news-section" aria-labelledby="recent-news-heading">
+  <div class="container">
+    <div class="tech-news-heading">
+      <div>
+        <p class="tech-eyebrow">[ Recent news ]</p>
+        <h2 id="recent-news-heading" class="display-1 _01">Ideas shaping the <span class="other-font">future</span></h2>
+      </div>
+      <a class="tech-view-all" href="/blog">View all articles <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="tech-news-grid">
+      {items.map((post, index) => {
+        const image = post.data.cards?.["paralax-image"] ?? post.data.image[0];
+        return (
+          <article class:list={["tech-news-card", { "tech-news-card-featured": index === 0 }]}>
+            <a href={`/post/${post.id}/`} aria-label={`Read ${post.data.title}`}>
+              <div class="tech-news-image">
+                <img src={image?.src} srcset={image?.srcset} sizes={image?.sizes} alt="" loading={index === 0 ? "eager" : "lazy"} />
+                <span class="tech-news-category">{post.data.dataText2 || "Technology"}</span>
+              </div>
+              <div class="tech-news-content">
+                <time>{post.data.dataText}</time>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.excerpt || "Explore practical ideas, emerging tools, and thoughtful perspectives for building what comes next."}</p>
+                <span class="tech-read-link">Read article <span aria-hidden="true">↗</span></span>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="tech-newsletter">
+      <div>
+        <p class="tech-eyebrow">[ Newsletter ]</p>
+        <h2>Stay ahead of what matters.</h2>
+      </div>
+      <form class="tech-newsletter-form" data-newsletter-form>
+        <label class="mono-sr-only" for="newsletter-email">Email address</label>
+        <input id="newsletter-email" name="email" type="email" placeholder="Enter your email address" required />
+        <button type="submit">Subscribe <span aria-hidden="true">→</span></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll("[data-newsletter-form]").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var button = form.querySelector("button");
+      var input = form.querySelector("input");
+      if (!input.checkValidity()) return;
+      button.textContent = "You're subscribed";
+      button.disabled = true;
+      input.disabled = true;
+    });
+  });
+</script>

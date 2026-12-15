@@ -1,0 +1,106 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props { items: CollectionEntry<"posts">[] }
+const { items } = Astro.props;
+const categories = ["All", ...Array.from(new Set(items.map((post) => post.data.dataText2 || "Technology")))];
+---
+
+<section class="blog-archive" aria-labelledby="archive-heading">
+  <div class="container">
+    <header class="blog-archive-header">
+      <p class="tech-eyebrow">[ The journal ]</p>
+      <h1 id="archive-heading">Stories for curious <span class="other-font">minds</span></h1>
+      <p>News, ideas, and practical insights across technology, design, and digital culture.</p>
+    </header>
+
+    <div class="blog-tools">
+      <div class="blog-search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+        <label class="mono-sr-only" for="blog-search-input">Search articles</label>
+        <input id="blog-search-input" type="search" placeholder="Search articles" />
+      </div>
+      <div class="blog-filters" aria-label="Filter articles by category">
+        {categories.map((category, index) => (
+          <button type="button" class:list={["blog-filter", { active: index === 0 }]} data-category={category}>{category}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="blog-archive-grid" id="blog-archive-grid">
+      {items.map((post) => {
+        const category = post.data.dataText2 || "Technology";
+        const image = post.data.cards?.["paralax-image"] ?? post.data.image[0];
+        return (
+          <article class="blog-archive-card" data-title={post.data.title.toLowerCase()} data-category={category}>
+            <a href={`/post/${post.id}/`}>
+              <div class="blog-archive-image">
+                <img src={image?.src} srcset={image?.srcset} sizes={image?.sizes} alt="" loading="lazy" />
+                <span>{category}</span>
+              </div>
+              <div class="blog-archive-content">
+                <time>{post.data.dataText}</time>
+                <h2>{post.data.title}</h2>
+                <p>{post.data.excerpt || "A closer look at the ideas and tools changing how we build, create, and connect."}</p>
+                <span class="tech-read-link">Read article <span aria-hidden="true">↗</span></span>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+    <p class="blog-empty" id="blog-empty" hidden>No articles match your search.</p>
+    <nav class="blog-pagination" id="blog-pagination" aria-label="Article pages">
+      <button type="button" id="page-prev" aria-label="Previous page">←</button>
+      <span id="page-status">Page 1 of 1</span>
+      <button type="button" id="page-next" aria-label="Next page">→</button>
+    </nav>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".blog-archive-card"));
+    var search = document.querySelector("#blog-search-input");
+    var filters = document.querySelectorAll(".blog-filter");
+    var grid = document.querySelector("#blog-archive-grid");
+    var empty = document.querySelector("#blog-empty");
+    var prev = document.querySelector("#page-prev");
+    var next = document.querySelector("#page-next");
+    var status = document.querySelector("#page-status");
+    var category = "All";
+    var page = 1;
+    var perPage = 6;
+
+    function update() {
+      var term = (search.value || "").trim().toLowerCase();
+      var matches = cards.filter(function (card) {
+        var titleMatch = (card.dataset.title || "").includes(term);
+        var categoryMatch = category === "All" || card.dataset.category === category;
+        return titleMatch && categoryMatch;
+      });
+      cards.forEach(function (card) { card.hidden = true; });
+      var pages = Math.max(1, Math.ceil(matches.length / perPage));
+      page = Math.min(page, pages);
+      matches.slice((page - 1) * perPage, page * perPage).forEach(function (card) { card.hidden = false; });
+      empty.hidden = matches.length !== 0;
+      grid.hidden = matches.length === 0;
+      status.textContent = "Page " + page + " of " + pages;
+      prev.disabled = page <= 1;
+      next.disabled = page >= pages;
+    }
+
+    search.addEventListener("input", function () { page = 1; update(); });
+    filters.forEach(function (button) {
+      button.addEventListener("click", function () {
+        filters.forEach(function (item) { item.classList.remove("active"); });
+        button.classList.add("active");
+        category = button.dataset.category;
+        page = 1;
+        update();
+      });
+    });
+    prev.addEventListener("click", function () { page -= 1; update(); });
+    next.addEventListener("click", function () { page += 1; update(); });
+    update();
+  })();
+</script>

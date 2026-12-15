@@ -1,0 +1,111 @@
+---
+const categories = [
+  "Getting Started",
+  "Learning and Certification",
+  "Planning and Progress",
+  "Practices and Listening Sessions",
+  "Monitors, Interactions and Focus",
+  "Relaxation and Future Habits",
+  "Crisis, Comfort and Connection Support",
+  "Coping Features and Results Support",
+  "Progress, Stress and Customization",
+  "Account Management",
+  "Coach Requests and Behavioral Support",
+  "Meditation and Community, Support",
+  "Credentials",
+  "Conditions and Availability",
+  "Payment and Accounts",
+  "References and Research",
+];
+
+const faqs = [
+  {
+    question: "What is mindfulbull?",
+    answer: "mindfulbull is a mindful well-being companion for building calmer habits, focused routines, and everyday balance.",
+  },
+  {
+    question: "Can I use mindfulbull if I am a complete beginner?",
+    answer: "Yes. Start with short, guided practices and progress at a pace that feels comfortable for you.",
+  },
+  {
+    question: "What has changed in the new mindfulness experience?",
+    answer: "The refreshed experience makes it easier to discover practices, track progress, and personalize your routine.",
+  },
+  {
+    question: "Can I start learning for free?",
+    answer: "Yes. Mindful starting sessions and selected guidance are available before choosing an optional paid plan.",
+  },
+];
+---
+
+<section class="section mindful-faq-section">
+  <div class="container">
+    <div class="mindful-faq-panel">
+      <header class="mindful-faq-header">
+        <h2>FAQs</h2>
+        <div class="mindful-faq-support" aria-label="Contact information">
+          <div class="mindful-tech-icons" aria-label="Technology stack">
+            <span class="mindful-tech-icon react" title="React" aria-label="React"><span>⚛</span></span>
+            <span class="mindful-tech-icon node" title="Node.js" aria-label="Node.js"><span>JS</span></span>
+            <span class="mindful-tech-icon express" title="Express.js" aria-label="Express.js"><span>EX</span></span>
+            <span class="mindful-tech-icon aws" title="AWS" aria-label="AWS"><span>aws</span></span>
+            <span class="mindful-tech-icon langchain" title="LangChain" aria-label="LangChain"><span>⛓</span></span>
+            <span class="mindful-tech-icon postgres" title="PostgreSQL" aria-label="PostgreSQL"><span>Pg</span></span>
+            <span class="mindful-tech-icon supabase" title="Supabase" aria-label="Supabase"><span>▲</span></span>
+            <span class="mindful-tech-icon docker" title="Docker" aria-label="Docker"><span>🐳</span></span>
+            <span class="mindful-tech-icon claude" title="Claude" aria-label="Claude"><span>AI</span></span>
+          </div>
+          <a href="tel:+16317489901" class="support-phone" aria-label="Call mindfulbull">
+            <span>+1 631 748 9901</span>
+          </a>
+          <a href="mailto:hello@mindfulbull.co">hello@mindfulbull.co</a>
+        </div>
+      </header>
+
+      <div class="mindful-faq-grid">
+        <nav class="mindful-faq-categories" aria-label="FAQ categories">
+          {categories.map((category, index) => (
+            <button class:list={["mindful-faq-category", { active: index === 0 }]} type="button" data-category={category}>
+              {category}
+            </button>
+          ))}
+        </nav>
+
+        <div class="mindful-faq-answers">
+          {faqs.map((faq, index) => (
+            <div class:list={["mindful-faq-row", { open: index === 0 }]}>
+              <button class="mindful-faq-question" type="button" aria-expanded={index === 0 ? "true" : "false"}>
+                <span>{faq.question}</span>
+                <span class="mindful-faq-toggle" aria-hidden="true">{index === 0 ? "−" : "+"}</span>
+              </button>
+              <div class="mindful-faq-answer">
+                <p>{faq.answer}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const categoryButtons = document.querySelectorAll<HTMLButtonElement>(".mindful-faq-category");
+  categoryButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      categoryButtons.forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+    });
+  });
+
+  const faqRows = document.querySelectorAll<HTMLElement>(".mindful-faq-row");
+  faqRows.forEach((row) => {
+    const button = row.querySelector<HTMLButtonElement>(".mindful-faq-question");
+    button?.addEventListener("click", () => {
+      const isOpen = row.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(isOpen));
+      const toggle = row.querySelector<HTMLElement>(".mindful-faq-toggle");
+      if (toggle) toggle.textContent = isOpen ? "−" : "+";
+    });
+  });
+</script>
